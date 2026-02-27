@@ -1,0 +1,17 @@
+// Main SCSS entry point
+// All component/feature SCSS files should be imported here using @use statements
+@use 'dashboard';
+
+// Reset & base styles
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

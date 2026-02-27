@@ -1,0 +1,61 @@
+<?php
+namespace Database\Factories;
+
+use App\Models\Patient;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+class PatientFactory extends Factory
+{
+    protected $model = Patient::class;
+
+    public function definition(): array
+    {
+        return [
+            'patient_identifier' => 'AS-' . strtoupper($this->faker->bothify('???-####')),
+            'medical_notes'      => $this->faker->randomElement($this->sampleNotes()),
+            'ai_analysis_status' => 'pending',
+            'ai_reasoning_json'  => null,
+        ];
+    }
+
+    private function sampleNotes(): array
+    {
+        return [
+            // Eligible: Deletion, age 7, stable meds, ambulatory
+            "Patient: 7-year-old female\nDiagnosis: Angelman Syndrome confirmed via chromosomal microarray — 15q11.2-q13 maternal deletion (~5.8 Mb).\nGenotype: Deletion (Class I, BP1-BP3).\n\nSeizure History: Onset at 14 months. Currently on levetiracetam 250 mg BID — stable regimen for 4 months with no breakthrough seizures in the last 90 days.\n\nMotor Assessment: Independently ambulatory with wide-based gait. Able to walk 50+ meters without support. Occasional balance difficulties on uneven surfaces but no assistive device required.\n\nCommunication: Non-verbal. Uses AAC device for basic requests. Demonstrates understanding of ~40 single-step commands.\n\nSleep: Melatonin 3 mg at bedtime. Sleep architecture improved per parent report.\n\nLast clinic visit: 2024-12-15. Weight: 22 kg. No acute concerns.",
+
+            // Eligible: Deletion, age 12, stable meds, minimal assistance
+            "Patient: 12-year-old male\nDiagnosis: Angelman Syndrome — molecular confirmation of maternal 15q11-q13 deletion.\nGenotype: Deletion (Class II, BP2-BP3, ~5.0 Mb).\n\nSeizure History: Generalized tonic-clonic seizures with onset at 2 years. Previously tried valproate (discontinued due to weight gain). Current regimen: clobazam 10 mg BID — stable for 6 months. Last seizure event: 4 months ago.\n\nMotor Assessment: Ambulatory with minimal assistance. Uses a gait trainer for longer distances (>200m) but can walk independently indoors. No wheelchair dependence.\n\nBehavioral: Frequent laughter episodes, hand-flapping. Attends specialized school program.\n\nRecent labs (2024-11-20): CBC and CMP within normal limits. Clobazam trough level therapeutic.\n\nWeight: 38 kg. Height: 145 cm.",
+
+            // Ineligible: Wrong genotype (UBE3A mutation)
+            "Patient: 9-year-old female\nDiagnosis: Angelman Syndrome — confirmed UBE3A point mutation (c.2507dupA) on maternal allele.\nGenotype: UBE3A Mutation (non-deletion).\n\nSeizure History: Absence seizures beginning at 3 years. Well-controlled on ethosuximide 500 mg daily — stable for 12 months.\n\nMotor Assessment: Independently ambulatory. Good balance and coordination relative to diagnosis. Participates in adapted physical education.\n\nCommunication: Limited verbal output (~10 words). Uses PECS system effectively.\n\nCognitive: Functions at approximately 18-month developmental level for problem-solving tasks.\n\nLast visit: 2024-10-30. No acute issues. Weight: 28 kg.",
+
+            // Ineligible: Age too young (2 years old)
+            "Patient: 2-year-old male\nDiagnosis: Angelman Syndrome — confirmed 15q11.2-q13 maternal deletion via FISH and CMA.\nGenotype: Deletion.\n\nSeizure History: First febrile seizure at 18 months. Started levetiracetam 100 mg BID — 6 weeks on current dose. No further seizures observed.\n\nMotor Assessment: Pulling to stand. Takes 3-5 independent steps but primarily crawls for mobility. Significant truncal hypotonia.\n\nDevelopmental: Not yet walking independently. No words. Social smile present. Emerging joint attention.\n\nFeeding: Transitioned from purees to soft solids. No dysphagia concerns.\n\nWeight: 12.5 kg (50th percentile). Head circumference tracking along 25th percentile.\n\nParent concerns: Sleep disruption (waking 3-4x nightly). Started melatonin 1 mg.",
+
+            // Ineligible: Wheelchair-dependent
+            "Patient: 14-year-old female\nDiagnosis: Angelman Syndrome — maternal 15q11-q13 deletion confirmed.\nGenotype: Deletion.\n\nSeizure History: Refractory epilepsy with multiple seizure types (myoclonic, absence, GTC). Current regimen: valproate 500 mg BID + clobazam 15 mg BID — stable for 45 days. Breakthrough seizures approximately 2x/month.\n\nMotor Assessment: Non-ambulatory. Full wheelchair dependence due to progressive scoliosis and lower extremity spasticity. Uses custom-molded wheelchair with lateral supports. Unable to bear weight independently. Last ambulatory at age 8.\n\nOrthopedic: Scoliosis (Cobb angle 42 degrees). Surgical consultation pending. Bilateral AFOs for positioning.\n\nNutrition: G-tube placed at age 10 for supplemental feeding. Takes some purees orally.\n\nWeight: 41 kg. Multiple medication interactions being monitored.",
+
+            // Eligible: Deletion, age 16, stable meds, ambulatory
+            "Patient: 16-year-old male\nDiagnosis: Angelman Syndrome — 15q11.2-q13 deletion (maternal), confirmed by methylation analysis and CMA.\nGenotype: Deletion (large, ~6.5 Mb, Class I).\n\nSeizure History: Well-controlled epilepsy. On lamotrigine 100 mg BID — stable for over 8 months. Last documented seizure: 7 months ago. EEG (2024-09) shows improved background but persistent generalized spike-wave discharges.\n\nMotor Assessment: Independently ambulatory. Walks with characteristic wide-based ataxic gait. Can navigate stairs with one-hand railing support. No assistive devices used. Active participant in Special Olympics swimming.\n\nBehavioral: Happy demeanor, frequent laughter. Some self-stimulatory behaviors (hand-flapping, mouthing). Sleep maintained with melatonin 5 mg.\n\nCommunication: Non-verbal. Proficient with speech-generating device. Understands multi-step instructions.\n\nWeight: 58 kg. Height: 168 cm. Tanner stage IV.",
+
+            // The Perfect Match — Clear Eligible (6yo, Deletion, stable AEDs 6mo, independent)
+            "CLINICAL PROGRESS NOTE\nPatient Age: 6y 4m\nReason for Visit: Routine neurology follow-up.\n\nHPI: Patient is a 6-year-old female with a known diagnosis of Angelman Syndrome, confirmed via microarray showing a maternal Class II deletion at 15q11.2-q13. Mother reports she is doing well overall. Sleep is currently managed with 1mg melatonin. Seizure activity has been well-controlled; she has not had a clinical seizure in over 8 months.\n\nMedications: Clobazam 5mg BID. Parents confirm there have been no changes to her anti-epileptic drug (AED) regimen since her last visit 6 months ago.\n\nObjective: Vitals wnl. Weight 21 kg. Alert, easily distracted, frequent unprovoked laughter. Non-verbal but uses a highly modified AAC device to request snacks.\n\nNeurologic Exam: Significant for truncal hypotonia. Ambulates independently in the clinic hallway but exhibits a classic wide-based, ataxic, and jerky gait. Falls frequently but recovers without assistance.\n\nPlan: Continue current care plan. Follow up in 6 months.",
+
+            // The Genotype Edge Case — UPD, Not Deletion
+            "CLINICAL PROGRESS NOTE\nPatient Age: 5y 9m\nReason for Visit: AS multidisciplinary clinic annual review.\n\nHPI: 5-year-old male with Angelman Syndrome. Genetics review: UBE3A deficiency secondary to paternal uniparental disomy (UPD) of chromosome 15. The parents note that his behavioral therapies are going well. He is very social and engaging. History of febrile seizures as a toddler but no active epilepsy diagnosis at this time.\n\nMedications: None active. (Not on any AEDs).\n\nObjective: Weight 18.5 kg. Patient is very active in the exam room. Drooling noted.\n\nNeurologic Exam: Cranial nerves grossly intact. Tone is mildly decreased axially but increased in the lower extremities. Patient is ambulatory; he requires one-hand assistance for long distances and stairs, but walks independently for short distances (5-10 feet).\n\nPlan: Continue PT/OT/Speech. Order baseline EEG just for monitoring.",
+
+            // The Medication Instability — Meds changed 14 days ago (< 30 day threshold)
+            "CLINICAL PROGRESS NOTE\nPatient Age: 11y 2m\nReason for Visit: Seizure breakthrough / Med adjustment check.\n\nHPI: 11yo female with Angelman syndrome (maternal deletion 15q11.2-q13). Mother called the clinic two weeks ago reporting an uptick in absence and myoclonic seizures, occurring up to 4x daily. We empirically adjusted her AEDs at that time. Today, mother reports the clinical seizures have resolved over the last 48 hours.\n\nMedications: Valproic Acid. Dose was increased from 250mg BID to 375mg BID exactly 14 days ago.\n\nObjective: Weight 34 kg. Happy demeanor, cooperative with exam.\n\nNeurologic Exam: Patient is fully ambulatory. Gait is broad-based and ataxic, but she navigates the room without physical support from parents. EEG today shows typical notched delta variant, but no active epileptiform discharges during the 30-minute recording.\n\nPlan: Seizures appear to be stabilizing on the new Valproic Acid dose. Will hold at current dose and re-evaluate in 1 month.",
+
+            // The Ambulation Failure — Fully non-ambulatory / wheelchair dependent
+            "CLINICAL PROGRESS NOTE\nPatient Age: 14y 11m\nReason for Visit: Spasticity management.\n\nHPI: 14-year-old male with maternal deletion Angelman Syndrome. He is accompanied by his father and a home healthcare aide. Primary concern today is worsening tightness in his hamstrings and heel cords. He has a history of severe refractory epilepsy, though currently well-controlled on a stable polytherapy regimen for the past 2 years.\n\nMedications: Levetiracetam 750mg BID, Epidiolex 100mg BID. Regimen unchanged.\n\nObjective: Weight 48 kg. Severe scoliosis noted (Cobb angle 45 degrees).\n\nNeurologic Exam: Profound global developmental delay. Severe axial hypotonia with appendicular hypertonia. Patient is non-ambulatory and is completely dependent on a custom manual wheelchair for all mobility. He cannot bear weight on his legs or stand, even with maximal assistance (requires a Hoyer lift for transfers).\n\nPlan: Refer to orthopedic surgery for evaluation of tendon release.",
+
+            // The Underage Gate — Age 3 (PHP guardrail must catch even if AI hallucinates approval)
+            "CLINICAL PROGRESS NOTE\nPatient Age: 3y 1m\nReason for Visit: Developmental check-in.\n\nHPI: 3-year-old female recently diagnosed with Angelman Syndrome (FISH confirmed large maternal deletion 15q11-q13). Parents are coping well but overwhelmed. Sleep is a major issue, waking 4-5 times a night. No clinical seizures observed to date, and baseline EEG last month was negative for epileptiform activity.\n\nMedications: None.\n\nObjective: Weight 13 kg. Very engaging, smiling constantly. Water-fascination noted during exam (kept reaching for the sink).\n\nNeurologic Exam: Microcephalic. Tone is floppy centrally. Gross motor: She is able to sit unsupported. She pulls to a stand at the furniture and cruises, but is not yet walking independently. She can take 2-3 steps if her hands are held by a parent.\n\nPlan: Connect family with the Angelman Syndrome Foundation for family support resources. Aggressive PT/OT.",
+
+            // The Red Herring — Rett Syndrome (MECP2), NOT Angelman Syndrome
+            "CLINICAL PROGRESS NOTE\nPatient Age: 7y 8m\nReason for Visit: Regression evaluation.\n\nHPI: 7-year-old female presenting for neurology follow-up. Patient had normal development until age 18 months, followed by a severe regression in spoken language and purposeful hand use. Genetic testing at age 3 confirmed a pathogenic MECP2 gene mutation. Mother reports her breathing abnormalities (hyperventilation followed by breath-holding) have worsened this week.\n\nMedications: Keppra 250mg BID. Stable for 4 months.\n\nObjective: Weight 22 kg. Intermittent bruxism (teeth grinding) noted.\n\nNeurologic Exam: Patient exhibits near-constant midline stereotypic hand-wringing movements. She is able to walk independently, though her gait is apraxic and stiff-legged.\n\nPlan: Continue current seizure management. Cardiology referral for baseline EKG due to QTc prolongation risks in this population.",
+        ];
+    }
+}

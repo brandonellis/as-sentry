@@ -1,0 +1,62 @@
+export const DASHBOARD_ACTIONS = {
+  SELECT_PATIENT: 'SELECT_PATIENT',
+  SET_STATUS_FILTER: 'SET_STATUS_FILTER',
+  ANALYSIS_START: 'ANALYSIS_START',
+  ANALYSIS_SUCCESS: 'ANALYSIS_SUCCESS',
+  ANALYSIS_ERROR: 'ANALYSIS_ERROR',
+  APPROVE_START: 'APPROVE_START',
+  APPROVE_SUCCESS: 'APPROVE_SUCCESS',
+  APPROVE_ERROR: 'APPROVE_ERROR',
+  CLEAR_ERROR: 'CLEAR_ERROR',
+};
+
+export const initialDashboardState = {
+  selectedPatientId: null,
+  statusFilter: 'all',
+  analyzing: false,
+  approving: false,
+  analysisResult: null,
+  error: null,
+};
+
+export function dashboardReducer(state, action) {
+  switch (action.type) {
+    case DASHBOARD_ACTIONS.SELECT_PATIENT:
+      return {
+        ...state,
+        selectedPatientId: action.payload,
+        analysisResult: null,
+        error: null,
+      };
+
+    case DASHBOARD_ACTIONS.SET_STATUS_FILTER:
+      return {
+        ...state,
+        statusFilter: action.payload,
+      };
+
+    case DASHBOARD_ACTIONS.ANALYSIS_START:
+      return { ...state, analyzing: true, error: null, analysisResult: null };
+
+    case DASHBOARD_ACTIONS.ANALYSIS_SUCCESS:
+      return { ...state, analyzing: false, analysisResult: action.payload };
+
+    case DASHBOARD_ACTIONS.ANALYSIS_ERROR:
+      return { ...state, analyzing: false, error: action.payload };
+
+    case DASHBOARD_ACTIONS.APPROVE_START:
+      return { ...state, approving: true, error: null };
+
+    case DASHBOARD_ACTIONS.APPROVE_SUCCESS:
+      return { ...state, approving: false };
+
+    case DASHBOARD_ACTIONS.APPROVE_ERROR:
+      return { ...state, approving: false, error: action.payload };
+
+    case DASHBOARD_ACTIONS.CLEAR_ERROR:
+      return { ...state, error: null };
+
+    default:
+      return state;
+  }
+}
