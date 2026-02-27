@@ -25,6 +25,9 @@ import {
   ANALYSIS_STATUS,
   ANALYSIS_STATUS_LABELS,
   ANALYSIS_STATUS_COLORS,
+  STATUS_FILTER_OPTIONS,
+  PASS_PATTERNS,
+  FAIL_PATTERNS,
 } from '@/constants/dashboard.constants';
 import {
   dashboardReducer,
@@ -132,13 +135,6 @@ function Dashboard() {
     </div>
   );
 }
-
-const STATUS_FILTER_OPTIONS = [
-  { label: 'All', value: 'all' },
-  { label: 'Pending', value: ANALYSIS_STATUS.PENDING },
-  { label: 'Eligible', value: ANALYSIS_STATUS.ELIGIBLE },
-  { label: 'Ineligible', value: ANALYSIS_STATUS.INELIGIBLE },
-];
 
 function Sidebar({ patients, allPatients, loading, selectedId, statusFilter, onSelect, onFilterChange }) {
   const counts = useMemo(() => {
@@ -395,18 +391,8 @@ function ReasoningTrace({ steps }) {
         const lower = step.toLowerCase();
         const isGuardrail = step.startsWith('GUARDRAIL');
 
-        const failPatterns = [
-          'does not meet', 'does not', 'not eligible', 'ineligible',
-          'not met', 'fails', 'outside', 'is not', 'are not',
-        ];
-        const passPatterns = [
-          'meets', 'meeting', 'eligible', 'exceeds', 'exceeding',
-          'falls within', 'within the', 'longer than', 'is longer',
-          'met the', 'satisf', 'well-controlled', 'well controlled',
-        ];
-
-        const isFail = !isGuardrail && failPatterns.some((p) => lower.includes(p));
-        const isPass = !isGuardrail && !isFail && passPatterns.some((p) => lower.includes(p));
+        const isFail = !isGuardrail && FAIL_PATTERNS.some((p) => lower.includes(p));
+        const isPass = !isGuardrail && !isFail && PASS_PATTERNS.some((p) => lower.includes(p));
 
         let icon = null;
         if (isGuardrail) {

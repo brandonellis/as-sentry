@@ -94,8 +94,16 @@ class TrialMatchingService
             );
         }
 
-        $body = $response->json();
-        $text = $body['candidates'][0]['content']['parts'][0]['text'] ?? '';
+        $body       = $response->json();
+        $candidates = $body['candidates'] ?? [];
+
+        if (empty($candidates)) {
+            throw new \RuntimeException(
+                'Vertex AI returned no candidates. Response: ' . substr(json_encode($body), 0, 500)
+            );
+        }
+
+        $text = $candidates[0]['content']['parts'][0]['text'] ?? '';
 
         return $this->parseAIResponse($text);
     }
@@ -119,10 +127,25 @@ class TrialMatchingService
             putenv("GOOGLE_APPLICATION_CREDENTIALS={$credPath}");
         }
 
-        $credentials = ApplicationDefaultCredentials::getCredentials('https://www.googleapis.com/auth/cloud-platform');
-        $credentials->fetchAuthToken();
+        try {
+            $credentials = ApplicationDefaultCredentials::getCredentials('https://www.googleapis.com/auth/cloud-platform');
+            $credentials->fetchAuthToken();
+            $token = $credentials->getLastReceivedToken();
+        } catch (\Exception $e) {
+            throw new \RuntimeException(
+                'Failed to obtain Google Cloud access token. Ensure ADC is configured. ' . $e->getMessage(),
+                0,
+                $e
+            );
+        }
 
-        return $credentials->getLastReceivedToken()['access_token'];
+        if (empty($token['access_token'])) {
+            throw new \RuntimeException(
+                'Google ADC returned an empty access token. Check GOOGLE_APPLICATION_CREDENTIALS.'
+            );
+        }
+
+        return $token['access_token'];
     }
 
     private function buildPrompt(string $medicalNotes): string
