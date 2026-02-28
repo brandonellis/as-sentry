@@ -60,11 +60,6 @@ class TrialMatchingService
                 'reasoning_json' => $guardedResult,
             ]);
 
-            $patient->update([
-                'ai_analysis_status' => $status,
-                'ai_reasoning_json'  => $guardedResult,
-            ]);
-
             return $guardedResult;
         } catch (\Exception $e) {
             Log::error('TrialMatchingService failed', [

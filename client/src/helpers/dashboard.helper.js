@@ -1,5 +1,4 @@
-import { ANALYSIS_STATUS } from '@/constants/dashboard.constants';
-import { PASS_PATTERNS, FAIL_PATTERNS } from '@/constants/dashboard.constants';
+import { ANALYSIS_STATUS, PASS_PATTERNS, FAIL_PATTERNS } from '@/constants/dashboard.constants';
 
 const STATUS_TAG_MAP = {
   [ANALYSIS_STATUS.PENDING]: 'ls-tag',

@@ -34,7 +34,7 @@ function AnalysisPanel({ patient, analysis, analyzing, approving, onAnalyze, onA
         <div className="dashboard__scanning">
           <Spin size="large" />
           <span className="dashboard__scanning-text">
-            Scanning medical notes against GTX-102 criteria...
+            Scanning medical notes against trial criteria...
           </span>
         </div>
       )}
@@ -43,7 +43,7 @@ function AnalysisPanel({ patient, analysis, analyzing, approving, onAnalyze, onA
         <div className="dashboard__pending-cta">
           <ExperimentOutlined className="dashboard__pending-icon" />
           <div className="dashboard__pending-text">
-            This patient has not been screened yet. Run the AI analysis to evaluate eligibility against the GTX-102 trial criteria.
+            This patient has not been screened yet. Run the AI analysis to evaluate eligibility against the selected trial criteria.
           </div>
         </div>
       )}

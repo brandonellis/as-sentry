@@ -509,6 +509,14 @@ $purple-600: #722ed1;
     flex-shrink: 0;
     font-size: 16px;
     margin-top: 1px;
+
+    &--pass {
+      color: $green-600;
+    }
+
+    &--fail {
+      color: $red-600;
+    }
   }
 
   &__reasoning-text {

@@ -13,20 +13,21 @@ import { fetchTrials } from '@/services/trials.api';
 
 const { Title } = Typography;
 
+function extractDrug(title) {
+  const match = title.match(/\b([A-Z]{2,}-\d{2,})\b/);
+  return match ? match[1] : null;
+}
+
+function formatPhase(phases) {
+  return (phases || []).map((p) => p.replace('PHASE', 'Phase ')).join(' / ');
+}
+
 function Sidebar({ patients, allPatients, loading, selectedId, statusFilter, selectedTrialNctId, onSelect, onFilterChange, onTrialChange }) {
   const { data: trials = [], isLoading: trialsLoading } = useQuery({
     queryKey: ['trials'],
     queryFn: fetchTrials,
     staleTime: 1000 * 60 * 60,
   });
-
-  const extractDrug = (title) => {
-    const match = title.match(/\b([A-Z]{2,}-\d{2,})\b/);
-    return match ? match[1] : null;
-  };
-
-  const formatPhase = (phases) =>
-    (phases || []).map((p) => p.replace('PHASE', 'Phase ')).join(' / ');
 
   const trialOptions = useMemo(() => trials.map((t) => {
     const drug = extractDrug(t.title);

@@ -7,9 +7,9 @@ import {
 import { classifyReasoningStep } from '@/helpers/dashboard.helper';
 
 const STEP_ICONS = {
-  pass: <CheckCircleFilled className="dashboard__reasoning-icon" style={{ color: '#389e0d' }} />,
-  fail: <CloseCircleFilled className="dashboard__reasoning-icon" style={{ color: '#cf1322' }} />,
-  guardrail: <WarningFilled className="dashboard__reasoning-icon" style={{ color: '#cf1322' }} />,
+  pass: <CheckCircleFilled className="dashboard__reasoning-icon dashboard__reasoning-icon--pass" />,
+  fail: <CloseCircleFilled className="dashboard__reasoning-icon dashboard__reasoning-icon--fail" />,
+  guardrail: <WarningFilled className="dashboard__reasoning-icon dashboard__reasoning-icon--fail" />,
   neutral: null,
 };
 

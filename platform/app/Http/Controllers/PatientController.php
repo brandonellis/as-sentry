@@ -6,6 +6,7 @@ use App\Models\PatientTrialAnalysis;
 use App\Services\TrialMatchingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PatientController extends Controller
 {
@@ -65,9 +66,15 @@ class PatientController extends Controller
                 'analysis' => $result,
             ]);
         } catch (\Exception $e) {
+            Log::error('Patient analysis failed', [
+                'patient_id' => $patient->id,
+                'nct_id'     => $nctId,
+                'error'      => $e->getMessage(),
+            ]);
+
             return response()->json([
                 'error'   => 'Analysis failed',
-                'message' => $e->getMessage(),
+                'message' => 'An error occurred during analysis. Please try again.',
             ], 500);
         }
     }
@@ -76,29 +83,23 @@ class PatientController extends Controller
     {
         $nctId = $request->input('nct_id');
 
-        if ($nctId) {
-            $analysis = $patient->analysisForTrial($nctId);
-
-            if (! $analysis || $analysis->status !== 'eligible') {
-                return response()->json([
-                    'error' => 'Only eligible patients can be approved for review.',
-                ], 422);
-            }
-
-            $analysis->update(['status' => 'reviewed']);
-            $patient->ai_analysis_status = 'reviewed';
-
-            return response()->json(['data' => $patient]);
+        if (! $nctId) {
+            return response()->json([
+                'error' => 'Trial NCT ID is required for approval.',
+            ], 422);
         }
 
-        if ($patient->ai_analysis_status !== 'eligible') {
+        $analysis = $patient->analysisForTrial($nctId);
+
+        if (! $analysis || $analysis->status !== 'eligible') {
             return response()->json([
                 'error' => 'Only eligible patients can be approved for review.',
             ], 422);
         }
 
-        $patient->update(['ai_analysis_status' => 'reviewed']);
+        $analysis->update(['status' => 'reviewed']);
+        $patient->ai_analysis_status = 'reviewed';
 
-        return response()->json(['data' => $patient->fresh()]);
+        return response()->json(['data' => $patient]);
     }
 }

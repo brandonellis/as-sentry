@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Services\ClinicalTrialsGovService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class TrialController extends Controller
 {
@@ -15,9 +16,14 @@ class TrialController extends Controller
 
             return response()->json(['data' => $trials]);
         } catch (\Exception $e) {
+            Log::error('Failed to fetch trials', [
+                'condition' => $condition,
+                'error'     => $e->getMessage(),
+            ]);
+
             return response()->json([
                 'error'   => 'Failed to fetch trials',
-                'message' => $e->getMessage(),
+                'message' => 'Unable to retrieve trials at this time. Please try again later.',
             ], 500);
         }
     }
