@@ -10,6 +10,59 @@ class ClinicalTrialsGovService
     private const CACHE_TTL_SECONDS = 86400; // 24 hours
 
     /**
+     * Search for active interventional trials by condition name.
+     */
+    public function searchTrials(string $condition): array
+    {
+        $cacheKey = 'ct_gov_search_' . md5($condition);
+
+        return Cache::store('file')->remember($cacheKey, self::CACHE_TTL_SECONDS, function () use ($condition) {
+            $response = Http::timeout(15)
+                ->get(self::API_BASE . '/studies', [
+                    'query.cond'           => $condition,
+                    'filter.overallStatus' => 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION',
+                    'pageSize'             => 50,
+                    'fields'               => implode(',', [
+                        'protocolSection.identificationModule.nctId',
+                        'protocolSection.identificationModule.briefTitle',
+                        'protocolSection.statusModule.overallStatus',
+                        'protocolSection.designModule.phases',
+                        'protocolSection.identificationModule.organization.fullName',
+                    ]),
+                ]);
+
+            if ($response->failed()) {
+                throw new \RuntimeException(
+                    "ClinicalTrials.gov search failed: {$response->status()} — {$response->body()}"
+                );
+            }
+
+            $studies = $response->json('studies') ?? [];
+
+            // Filter to only interventional trials with phases
+            return collect($studies)
+                ->map(function ($study) {
+                    $protocol = $study['protocolSection'] ?? [];
+                    $id       = $protocol['identificationModule'] ?? [];
+                    $status   = $protocol['statusModule'] ?? [];
+                    $design   = $protocol['designModule'] ?? [];
+                    $phases   = $design['phases'] ?? [];
+
+                    return [
+                        'nct_id'  => $id['nctId'] ?? null,
+                        'title'   => $id['briefTitle'] ?? '',
+                        'sponsor' => $id['organization']['fullName'] ?? '',
+                        'status'  => $status['overallStatus'] ?? '',
+                        'phases'  => $phases,
+                    ];
+                })
+                ->filter(fn($t) => ! empty($t['phases']) && $t['phases'] !== ['NA'])
+                ->values()
+                ->toArray();
+        });
+    }
+
+    /**
      * Fetch a single study by NCT ID and return its protocol section.
      */
     public function fetchStudy(string $nctId): array

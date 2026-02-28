@@ -3,6 +3,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Patient extends Model
@@ -21,5 +22,15 @@ class Patient extends Model
         return [
             'ai_reasoning_json' => 'array',
         ];
+    }
+
+    public function trialAnalyses(): HasMany
+    {
+        return $this->hasMany(PatientTrialAnalysis::class);
+    }
+
+    public function analysisForTrial(string $nctId): ?PatientTrialAnalysis
+    {
+        return $this->trialAnalyses()->where('nct_id', $nctId)->first();
     }
 }

@@ -1,6 +1,7 @@
 export const DASHBOARD_ACTIONS = {
   SELECT_PATIENT: 'SELECT_PATIENT',
   SET_STATUS_FILTER: 'SET_STATUS_FILTER',
+  SET_SELECTED_TRIAL: 'SET_SELECTED_TRIAL',
   ANALYSIS_START: 'ANALYSIS_START',
   ANALYSIS_SUCCESS: 'ANALYSIS_SUCCESS',
   ANALYSIS_ERROR: 'ANALYSIS_ERROR',
@@ -12,6 +13,8 @@ export const DASHBOARD_ACTIONS = {
 
 export const initialDashboardState = {
   selectedPatientId: null,
+  selectedTrialNctId: null,
+  selectedTrial: null,
   statusFilter: 'all',
   analyzing: false,
   approving: false,
@@ -33,6 +36,13 @@ export function dashboardReducer(state, action) {
       return {
         ...state,
         statusFilter: action.payload,
+      };
+
+    case DASHBOARD_ACTIONS.SET_SELECTED_TRIAL:
+      return {
+        ...state,
+        selectedTrialNctId: action.payload.nctId,
+        selectedTrial: action.payload.trial || null,
       };
 
     case DASHBOARD_ACTIONS.ANALYSIS_START:

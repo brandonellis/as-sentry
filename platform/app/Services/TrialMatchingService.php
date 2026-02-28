@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use App\Models\Patient;
+use App\Models\PatientTrialAnalysis;
 use Google\Auth\ApplicationDefaultCredentials;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -27,9 +28,16 @@ class TrialMatchingService
         $this->nctId      = config('services.clinical_trials.default_nct_id');
     }
 
-    public function analyze(Patient $patient): array
+    public function analyze(Patient $patient, ?string $nctId = null): array
     {
-        $patient->update(['ai_analysis_status' => 'processing']);
+        if ($nctId) {
+            $this->nctId = $nctId;
+        }
+
+        $analysis = PatientTrialAnalysis::updateOrCreate(
+            ['patient_id' => $patient->id, 'nct_id' => $this->nctId],
+            ['status' => 'processing', 'reasoning_json' => null],
+        );
 
         try {
             $aiResult      = $this->callVertexAI($patient->medical_notes);
@@ -47,6 +55,11 @@ class TrialMatchingService
 
             $status = $guardedResult['is_match_likely'] ? 'eligible' : 'ineligible';
 
+            $analysis->update([
+                'status'         => $status,
+                'reasoning_json' => $guardedResult,
+            ]);
+
             $patient->update([
                 'ai_analysis_status' => $status,
                 'ai_reasoning_json'  => $guardedResult,
@@ -56,10 +69,11 @@ class TrialMatchingService
         } catch (\Exception $e) {
             Log::error('TrialMatchingService failed', [
                 'patient_id' => $patient->id,
+                'nct_id'     => $this->nctId,
                 'error'      => $e->getMessage(),
             ]);
 
-            $patient->update(['ai_analysis_status' => 'pending']);
+            $analysis->update(['status' => 'pending']);
 
             throw $e;
         }

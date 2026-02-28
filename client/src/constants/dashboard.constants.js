@@ -1,3 +1,5 @@
+export const DEFAULT_TRIAL_NCT_ID = 'NCT06617429';
+
 export const ANALYSIS_STATUS = {
   PENDING: 'pending',
   PROCESSING: 'processing',
@@ -15,7 +17,7 @@ export const ANALYSIS_STATUS_LABELS = {
 };
 
 export const ANALYSIS_STATUS_COLORS = {
-  [ANALYSIS_STATUS.PENDING]: 'default',
+  [ANALYSIS_STATUS.PENDING]: 'warning',
   [ANALYSIS_STATUS.PROCESSING]: 'processing',
   [ANALYSIS_STATUS.ELIGIBLE]: 'success',
   [ANALYSIS_STATUS.INELIGIBLE]: 'error',
@@ -41,6 +43,7 @@ export const STATUS_FILTER_OPTIONS = [
   { label: 'Pending', value: ANALYSIS_STATUS.PENDING },
   { label: 'Eligible', value: ANALYSIS_STATUS.ELIGIBLE },
   { label: 'Ineligible', value: ANALYSIS_STATUS.INELIGIBLE },
+  { label: 'Reviewed', value: ANALYSIS_STATUS.REVIEWED },
 ];
 
 export const PASS_PATTERNS = [
