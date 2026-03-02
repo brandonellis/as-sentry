@@ -29,7 +29,7 @@ AS-Sentry rebuilds this workflow from scratch as an AI-native system.
 - SCSS with design tokens
 
 ### Backend (`/platform`)
-- Laravel 11
+- Laravel 12
 - PostgreSQL
 - Google Vertex AI (Gemini) for clinical reasoning
 - ClinicalTrials.gov API integration
