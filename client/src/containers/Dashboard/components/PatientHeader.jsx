@@ -13,9 +13,16 @@ function PatientHeader({ patient, selectedTrial }) {
     <div className="dashboard__header">
       <div className="dashboard__header-left">
         <div>
-          <Title level={4} className="dashboard__header-title">
-            {patient ? patient.patient_identifier : 'Clinical Trial Screener'}
-          </Title>
+          <div className="dashboard__header-name-row">
+            <Title level={4} className="dashboard__header-title">
+              {patient ? patient.patient_identifier : 'Clinical Trial Screener'}
+            </Title>
+            {patient && (
+              <span className={getStatusTagClass(patient.ai_analysis_status)}>
+                {ANALYSIS_STATUS_LABELS[patient.ai_analysis_status]}
+              </span>
+            )}
+          </div>
           {selectedTrial && (
             <div className="dashboard__header-trial">
               <ExperimentOutlined />
@@ -32,11 +39,6 @@ function PatientHeader({ patient, selectedTrial }) {
           )}
         </div>
       </div>
-      {patient && (
-        <span className={getStatusTagClass(patient.ai_analysis_status)}>
-          {ANALYSIS_STATUS_LABELS[patient.ai_analysis_status]}
-        </span>
-      )}
     </div>
   );
 }

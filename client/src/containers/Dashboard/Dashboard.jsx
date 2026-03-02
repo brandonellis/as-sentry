@@ -57,7 +57,28 @@ function Dashboard() {
     }
   }, [state.selectedPatientId, activeNctId, queryClient]);
 
-  const analysisData = state.analysisResult || selectedPatient?.ai_reasoning_json;
+  const handleAnalyzeAll = useCallback(async () => {
+    const pending = patients.filter((p) => p.ai_analysis_status === 'pending');
+    if (pending.length === 0) return;
+
+    dispatch({ type: DASHBOARD_ACTIONS.ANALYZE_ALL_START, payload: pending.length });
+
+    for (let i = 0; i < pending.length; i++) {
+      try {
+        await analyzePatient(pending[i].id, activeNctId);
+      } catch (_) {
+        // continue processing remaining patients
+      }
+      dispatch({ type: DASHBOARD_ACTIONS.ANALYZE_ALL_PROGRESS, payload: i + 1 });
+    }
+
+    queryClient.invalidateQueries({ queryKey: ['patients', activeNctId] });
+    dispatch({ type: DASHBOARD_ACTIONS.ANALYZE_ALL_DONE });
+  }, [patients, activeNctId, queryClient]);
+
+  const patientAnalysis = selectedPatient?.ai_reasoning_json;
+  const isAnalysisForActiveTrial = patientAnalysis?.trial?.nct_id === activeNctId;
+  const analysisData = state.analysisResult || (isAnalysisForActiveTrial ? patientAnalysis : null);
 
   const filteredPatients = useMemo(() => {
     if (state.statusFilter === 'all') return patients;
@@ -81,9 +102,13 @@ function Dashboard() {
         selectedId={state.selectedPatientId}
         statusFilter={state.statusFilter}
         selectedTrialNctId={state.selectedTrialNctId}
+        batchAnalyzing={state.batchAnalyzing}
+        batchProgress={state.batchProgress}
+        batchTotal={state.batchTotal}
         onSelect={handleSelectPatient}
         onFilterChange={handleFilterChange}
         onTrialChange={handleTrialChange}
+        onAnalyzeAll={handleAnalyzeAll}
       />
       <div className="dashboard__main">
         <PatientHeader patient={selectedPatient} selectedTrial={state.selectedTrial} />

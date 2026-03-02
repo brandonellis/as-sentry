@@ -50,9 +50,17 @@ export const PASS_PATTERNS = [
   'meets', 'meeting', 'eligible', 'exceeds', 'exceeding',
   'falls within', 'within the', 'longer than', 'is longer',
   'met the', 'satisf', 'well-controlled', 'well controlled',
+  'confirmed', 'consistent with', 'acceptable', 'is within',
+  'stable on', 'stable for', 'independently ambulat', 'independently mobile',
+  'no mention of', 'does not indicate any', 'does not exclude',
+  'not a concern', 'not applicable', 'no exclusion',
+  'no apparent', 'are not apparent', 'is not a concern',
 ];
 
 export const FAIL_PATTERNS = [
-  'does not meet', 'does not', 'not eligible', 'ineligible',
-  'not met', 'fails', 'outside', 'is not', 'are not',
+  'does not meet', 'does not satisfy', 'not eligible', 'ineligible',
+  'not met', 'fails', 'outside the', 'outside of',
+  'is outside', 'is not within', 'below the', 'above the',
+  'does not fall within', 'does not have', 'wheelchair',
+  'not independent', 'excluded',
 ];

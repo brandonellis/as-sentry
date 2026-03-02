@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { Typography, Spin, Badge, Select } from 'antd';
+import { Typography, Spin, Badge, Select, Button, Progress } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { SafetyCertificateOutlined } from '@ant-design/icons';
+import { SafetyCertificateOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import {
   ANALYSIS_STATUS_LABELS,
   ANALYSIS_STATUS_COLORS,
@@ -22,7 +22,7 @@ function formatPhase(phases) {
   return (phases || []).map((p) => p.replace('PHASE', 'Phase ')).join(' / ');
 }
 
-function Sidebar({ patients, allPatients, loading, selectedId, statusFilter, selectedTrialNctId, onSelect, onFilterChange, onTrialChange }) {
+function Sidebar({ patients, allPatients, loading, selectedId, statusFilter, selectedTrialNctId, batchAnalyzing, batchProgress, batchTotal, onSelect, onFilterChange, onTrialChange, onAnalyzeAll }) {
   const { data: trials = [], isLoading: trialsLoading } = useQuery({
     queryKey: ['trials'],
     queryFn: fetchTrials,
@@ -103,6 +103,32 @@ function Sidebar({ patients, allPatients, loading, selectedId, statusFilter, sel
         })}
       </div>
 
+      {counts.pending > 0 && (
+        <div className="dashboard__run-all">
+          <Button
+            type="primary"
+            icon={<ThunderboltOutlined />}
+            onClick={onAnalyzeAll}
+            loading={batchAnalyzing}
+            disabled={batchAnalyzing}
+            block
+            size="small"
+          >
+            {batchAnalyzing
+              ? `Analyzing ${batchProgress} / ${batchTotal}...`
+              : `Run All (${counts.pending} pending)`}
+          </Button>
+          {batchAnalyzing && (
+            <Progress
+              percent={Math.round((batchProgress / batchTotal) * 100)}
+              size="small"
+              showInfo={false}
+              strokeColor="#1677ff"
+            />
+          )}
+        </div>
+      )}
+
       <div className="dashboard__patient-list">
         {loading ? (
           <div className="dashboard__empty-list">
@@ -144,9 +170,13 @@ Sidebar.propTypes = {
   selectedId: PropTypes.number,
   statusFilter: PropTypes.string.isRequired,
   selectedTrialNctId: PropTypes.string,
+  batchAnalyzing: PropTypes.bool,
+  batchProgress: PropTypes.number,
+  batchTotal: PropTypes.number,
   onSelect: PropTypes.func.isRequired,
   onFilterChange: PropTypes.func.isRequired,
   onTrialChange: PropTypes.func.isRequired,
+  onAnalyzeAll: PropTypes.func.isRequired,
 };
 
 export default Sidebar;

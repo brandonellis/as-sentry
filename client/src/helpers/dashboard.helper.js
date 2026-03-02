@@ -18,11 +18,16 @@ export function classifyReasoningStep(step) {
 
   if (isGuardrail) return 'guardrail';
 
-  const isFail = FAIL_PATTERNS.some((p) => lower.includes(p));
-  if (isFail) return 'fail';
-
   const isPass = PASS_PATTERNS.some((p) => lower.includes(p));
-  if (isPass) return 'pass';
+  const isFail = FAIL_PATTERNS.some((p) => lower.includes(p));
+
+  if (isPass && !isFail) return 'pass';
+  if (isFail && !isPass) return 'fail';
+  if (isPass && isFail) {
+    const passIdx = Math.min(...PASS_PATTERNS.filter((p) => lower.includes(p)).map((p) => lower.indexOf(p)));
+    const failIdx = Math.min(...FAIL_PATTERNS.filter((p) => lower.includes(p)).map((p) => lower.indexOf(p)));
+    return failIdx < passIdx ? 'fail' : 'pass';
+  }
 
   return 'neutral';
 }
