@@ -16,6 +16,7 @@ return new class extends Migration
                 ->default('pending');
             $table->json('ai_reasoning_json')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

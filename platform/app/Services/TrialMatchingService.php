@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use App\Models\Patient;
+use App\Models\PatientTrialAnalysis;
 use Google\Auth\ApplicationDefaultCredentials;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -27,9 +28,16 @@ class TrialMatchingService
         $this->nctId      = config('services.clinical_trials.default_nct_id');
     }
 
-    public function analyze(Patient $patient): array
+    public function analyze(Patient $patient, ?string $nctId = null): array
     {
-        $patient->update(['ai_analysis_status' => 'processing']);
+        if ($nctId) {
+            $this->nctId = $nctId;
+        }
+
+        $analysis = PatientTrialAnalysis::updateOrCreate(
+            ['patient_id' => $patient->id, 'nct_id' => $this->nctId],
+            ['status' => 'processing', 'reasoning_json' => null],
+        );
 
         try {
             $aiResult      = $this->callVertexAI($patient->medical_notes);
@@ -47,19 +55,20 @@ class TrialMatchingService
 
             $status = $guardedResult['is_match_likely'] ? 'eligible' : 'ineligible';
 
-            $patient->update([
-                'ai_analysis_status' => $status,
-                'ai_reasoning_json'  => $guardedResult,
+            $analysis->update([
+                'status'         => $status,
+                'reasoning_json' => $guardedResult,
             ]);
 
             return $guardedResult;
         } catch (\Exception $e) {
             Log::error('TrialMatchingService failed', [
                 'patient_id' => $patient->id,
+                'nct_id'     => $this->nctId,
                 'error'      => $e->getMessage(),
             ]);
 
-            $patient->update(['ai_analysis_status' => 'pending']);
+            $analysis->update(['status' => 'pending']);
 
             throw $e;
         }
@@ -94,8 +103,16 @@ class TrialMatchingService
             );
         }
 
-        $body = $response->json();
-        $text = $body['candidates'][0]['content']['parts'][0]['text'] ?? '';
+        $body       = $response->json();
+        $candidates = $body['candidates'] ?? [];
+
+        if (empty($candidates)) {
+            throw new \RuntimeException(
+                'Vertex AI returned no candidates. Response: ' . substr(json_encode($body), 0, 500)
+            );
+        }
+
+        $text = $candidates[0]['content']['parts'][0]['text'] ?? '';
 
         return $this->parseAIResponse($text);
     }
@@ -119,10 +136,25 @@ class TrialMatchingService
             putenv("GOOGLE_APPLICATION_CREDENTIALS={$credPath}");
         }
 
-        $credentials = ApplicationDefaultCredentials::getCredentials('https://www.googleapis.com/auth/cloud-platform');
-        $credentials->fetchAuthToken();
+        try {
+            $credentials = ApplicationDefaultCredentials::getCredentials('https://www.googleapis.com/auth/cloud-platform');
+            $credentials->fetchAuthToken();
+            $token = $credentials->getLastReceivedToken();
+        } catch (\Exception $e) {
+            throw new \RuntimeException(
+                'Failed to obtain Google Cloud access token. Ensure ADC is configured. ' . $e->getMessage(),
+                0,
+                $e
+            );
+        }
 
-        return $credentials->getLastReceivedToken()['access_token'];
+        if (empty($token['access_token'])) {
+            throw new \RuntimeException(
+                'Google ADC returned an empty access token. Check GOOGLE_APPLICATION_CREDENTIALS.'
+            );
+        }
+
+        return $token['access_token'];
     }
 
     private function buildPrompt(string $medicalNotes): string

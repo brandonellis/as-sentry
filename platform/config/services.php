@@ -46,6 +46,7 @@ return [
 
     'clinical_trials' => [
         'default_nct_id' => env('CT_GOV_DEFAULT_NCT_ID', 'NCT06617429'),
+        'condition'      => env('CT_GOV_CONDITION', 'Angelman Syndrome'),
     ],
 
 ];

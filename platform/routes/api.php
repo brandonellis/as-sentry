@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\TrialController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', function () {
@@ -10,6 +11,8 @@ Route::get('/health', function () {
         'timestamp' => now()->toIso8601String(),
     ]);
 });
+
+Route::get('/trials', [TrialController::class, 'index']);
 
 Route::prefix('patients')->group(function () {
     Route::get('/', [PatientController::class, 'index']);

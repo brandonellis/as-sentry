@@ -1,0 +1,12 @@
+# Laradock (separate git repo / large vendor directory)
+platform/laradock
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
